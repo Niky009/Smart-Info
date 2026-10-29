@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartInfo – College Document & Guidance System</title>
+  <meta name="description" content="Personalized college circular analysis, eligibility matching, and deadline tracking for diploma students." />
+
+  <!-- Google Fonts: Inter & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Clean SmartInfo Styles -->
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <!-- Top Fixed Navbar -->
+  <header class="si-navbar fixed-top d-flex align-items-center">
+    <div class="container-xl px-3 px-md-4 d-flex justify-content-between align-items-center">
+      <!-- Brand Logo -->
+      <a href="javascript:void(0)" class="d-flex align-items-center gap-2 text-decoration-none" onclick="switchTab('dashboard')">
+        <span class="material-symbols-outlined text-primary fs-3">school</span>
+        <div class="d-flex flex-column">
+          <span class="si-brand-title">SmartInfo</span>
+          <span class="si-brand-sub">College Guidance Portal</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="d-none d-md-flex align-items-center gap-2">
+        <a href="javascript:void(0)" class="si-nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')">Home</a>
+        <a href="javascript:void(0)" class="si-nav-link" data-tab="documents" onclick="switchTab('documents')">Documents</a>
+        <a href="javascript:void(0)" class="si-nav-link" data-tab="upload" onclick="switchTab('upload')">Upload Document</a>
+      </nav>
+
+      <!-- Student Profile Button -->
+      <button type="button" class="si-profile-btn" onclick="openProfileModal()" aria-label="Student Profile">
+        <div class="si-avatar" id="navAvatar">R</div>
+        <div class="d-none d-sm-flex flex-column text-start lh-1">
+          <span class="fw-semibold small" id="navName">Rohit Sharma</span>
+          <span class="text-muted" style="font-size: 11px;" id="navMeta">Sem 5 • CE</span>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom Navigation Bar (Easy for Mobile-First Usage) -->
+  <div class="d-md-none fixed-bottom bg-white border-top py-2 d-flex justify-content-around z-3">
+    <button class="btn btn-sm text-secondary d-flex flex-column align-items-center" onclick="switchTab('dashboard')">
+      <span class="material-symbols-outlined">home</span>
+      <small style="font-size: 11px;">Home</small>
+    </button>
+    <button class="btn btn-sm text-secondary d-flex flex-column align-items-center" onclick="switchTab('documents')">
+      <span class="material-symbols-outlined">description</span>
+      <small style="font-size: 11px;">Documents</small>
+    </button>
+    <button class="btn btn-sm text-secondary d-flex flex-column align-items-center" onclick="switchTab('upload')">
+      <span class="material-symbols-outlined">upload_file</span>
+      <small style="font-size: 11px;">Upload</small>
+    </button>
+    <button class="btn btn-sm text-secondary d-flex flex-column align-items-center" onclick="openProfileModal()">
+      <span class="material-symbols-outlined">person</span>
+      <small style="font-size: 11px;">Profile</small>
+    </button>
+  </div>
+
+  <!-- Dynamic Main Content Area -->
+  <main class="flex-grow-1" style="padding-top: 80px; padding-bottom: 70px;">
+    <div class="container-xl px-3 px-md-4" id="appContent">
+      <!-- Injected by js/app.js -->
+    </div>
+  </main>
+
+  <!-- Simple Footer -->
+  <footer class="bg-white border-top py-3 d-none d-md-block mt-auto">
+    <div class="container-xl px-3 px-md-4 d-flex justify-content-between align-items-center">
+      <small class="text-muted">SmartInfo • Student Circular & Academic Guidance Portal</small>
+      <small class="text-muted">Govt. Polytechnic Ahmedabad / GTU</small>
+    </div>
+  </footer>
+
+  <!-- Student Profile Edit Modal -->
+  <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold" id="profileModalLabel">Student Profile</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="profileForm" onsubmit="handleSaveProfile(event)">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">Student Name</label>
+              <input type="text" class="form-control" id="profName" required />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-semibold text-secondary">Enrollment No</label>
+                <input type="text" class="form-control font-monospace" id="profEnroll" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold text-secondary">Semester</label>
+                <select class="form-select" id="profSem">
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                  <option value="3">Semester 3</option>
+                  <option value="4">Semester 4</option>
+                  <option value="5" selected>Semester 5</option>
+                  <option value="6">Semester 6</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-semibold text-secondary">Discipline / Branch</label>
+                <input type="text" class="form-control" id="profBranch" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold text-secondary">College / Institute</label>
+                <input type="text" class="form-control" id="profCollege" required />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-top d-flex justify-content-between">
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="logout()">Logout</button>
+            <div>
+              <button type="button" class="btn btn-sm btn-light me-1" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="appToast" class="toast align-items-center text-white bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMessage">Notification</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Application Logic -->
+  <script src="./js/mockData.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

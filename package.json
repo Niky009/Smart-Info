@@ -1,0 +1,10 @@
+{
+  "name": "smartinfo-college-portal",
+  "version": "1.0.0",
+  "description": "SmartInfo – College Document & Guidance System (HTML, CSS, Bootstrap, Vanilla JS)",
+  "scripts": {
+    "start": "python -m http.server 3000"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
