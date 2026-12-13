@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartInfo – Administrator Portal</title>
+  <meta name="description" content="Secure administrative panel for uploading and managing college circulars and documents." />
+
+  <!-- Google Fonts: Inter & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- SmartInfo Styles -->
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <style>
+    .admin-stat-card {
+      border-radius: 12px;
+      border: 1px solid var(--si-border);
+      background: #ffffff;
+      padding: 1.25rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .admin-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 55, 176, 0.08);
+    }
+    .admin-stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .badge-admin {
+      background-color: #ede9fe;
+      color: #6d28d9;
+      font-weight: 600;
+    }
+    .table-doc-row:hover {
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+  <!-- Top Admin Navbar -->
+  <header class="si-navbar fixed-top d-flex align-items-center">
+    <div class="container-xl px-3 px-md-4 d-flex justify-content-between align-items-center">
+      <!-- Brand Logo -->
+      <a href="admin.html" class="d-flex align-items-center gap-2 text-decoration-none">
+        <span class="material-symbols-outlined text-primary fs-3">shield_person</span>
+        <div class="d-flex flex-column">
+          <div class="d-flex align-items-center gap-2">
+            <span class="si-brand-title">SmartInfo</span>
+            <span class="badge badge-admin rounded-pill text-uppercase" style="font-size: 10px; padding: 2px 8px;">Admin Panel</span>
+          </div>
+          <span class="si-brand-sub">Official Circular &amp; Notice Management</span>
+        </div>
+      </a>
+
+      <!-- Navigation & User Actions -->
+      <div class="d-flex align-items-center gap-2" id="navActions">
+        <a href="index.html" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
+          <span class="material-symbols-outlined fs-6">school</span>
+          <span class="d-none d-sm-inline">Student Portal</span>
+        </a>
+        <div id="adminUserArea" class="d-none d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1" onclick="openChangePasswordModal()">
+            <span class="material-symbols-outlined fs-6">key</span>
+            <span class="d-none d-md-inline">Change Password</span>
+          </button>
+          <button class="btn btn-sm btn-danger d-flex align-items-center gap-1" onclick="handleAdminLogout()">
+            <span class="material-symbols-outlined fs-6">logout</span>
+            <span class="d-none d-sm-inline">Logout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-grow-1" style="padding-top: 85px; padding-bottom: 60px;">
+    <div class="container-xl px-3 px-md-4">
+
+      <!-- ======================================================================
+           1. ADMIN LOGIN VIEW (Visible when not authenticated)
+           ====================================================================== -->
+      <div id="adminLoginSection" class="row justify-content-center py-4 d-none">
+        <div class="col-12 col-md-8 col-lg-5">
+          <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4 p-md-5">
+              
+              <div class="text-center mb-4">
+                <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
+                  <span class="material-symbols-outlined fs-1">admin_panel_settings</span>
+                </div>
+                <h3 class="fw-bold mb-1">Administrator Login</h3>
+                <p class="text-muted small">Enter your authorized Admin ID and Password to manage and upload circulars</p>
+              </div>
+
+              <div id="loginAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+              <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold text-secondary">Admin ID / Username</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                      <span class="material-symbols-outlined fs-6">badge</span>
+                    </span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="loginAdminId" placeholder="e.g. admin" required autocomplete="username" />
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label small fw-semibold text-secondary">Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                      <span class="material-symbols-outlined fs-6">lock</span>
+                    </span>
+                    <input type="password" class="form-control border-start-0 border-end-0 px-0" id="loginAdminPassword" placeholder="Enter admin password" required autocomplete="current-password" />
+                    <button class="btn btn-outline-secondary border-start-0 bg-white text-muted" type="button" onclick="togglePasswordVisibility('loginAdminPassword', this)">
+                      <span class="material-symbols-outlined fs-6">visibility</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" id="loginSubmitBtn">
+                  <span>Sign In as Admin</span>
+                  <span class="material-symbols-outlined fs-6">arrow_forward</span>
+                </button>
+              </form>
+
+              <!-- Quick Demo Fill Helper -->
+              <div class="mt-4 p-3 bg-light rounded-3 border">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="small fw-semibold text-secondary">Default Admin Credentials</span>
+                  <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size: 11px;" onclick="fillDemoCredentials()">Auto Fill</button>
+                </div>
+                <div class="small text-muted font-monospace" style="font-size: 12px;">
+                  Admin ID: <strong class="text-dark">admin</strong> &bull; Password: <strong class="text-dark">Admin@123</strong>
+                </div>
+              </div>
+
+              <div class="text-center mt-4">
+                <a href="index.html" class="text-decoration-none small text-secondary d-inline-flex align-items-center gap-1">
+                  <span class="material-symbols-outlined fs-6">arrow_back</span>
+                  Return to Student Circular View
+                </a>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           2. ADMIN DASHBOARD & UPLOAD WORKSPACE (Visible when authenticated)
+           ====================================================================== -->
+      <div id="adminDashboardSection" class="d-none">
+
+        <!-- Welcome Banner -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+          <div>
+            <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
+              <span>Admin Management Dashboard</span>
+              <span class="badge bg-success bg-opacity-10 text-success fw-medium fs-6 py-1 px-2">Active Session</span>
+            </h4>
+            <p class="text-muted small mb-0">
+              Logged in as <strong id="adminDisplayName">System Administrator</strong> (<span id="adminIdDisplay" class="font-monospace">admin</span>). You have permission to upload, extract, and publish official circulars.
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" onclick="document.getElementById('uploadCard').scrollIntoView({behavior: 'smooth'})">
+              <span class="material-symbols-outlined fs-6">cloud_upload</span>
+              Upload New PDF
+            </button>
+            <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" onclick="refreshAdminData()">
+              <span class="material-symbols-outlined fs-6">refresh</span>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Stats Row -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="admin-stat-card d-flex align-items-center gap-3">
+              <div class="admin-stat-icon bg-primary bg-opacity-10 text-primary">
+                <span class="material-symbols-outlined">description</span>
+              </div>
+              <div>
+                <div class="text-muted small fw-medium">Total Circulars</div>
+                <h4 class="fw-bold mb-0" id="statTotalDocs">0</h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stat-card d-flex align-items-center gap-3">
+              <div class="admin-stat-icon bg-success bg-opacity-10 text-success">
+                <span class="material-symbols-outlined">group</span>
+              </div>
+              <div>
+                <div class="text-muted small fw-medium">Registered Students</div>
+                <h4 class="fw-bold mb-0" id="statTotalStudents">0</h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stat-card d-flex align-items-center gap-3">
+              <div class="admin-stat-icon bg-warning bg-opacity-10 text-warning">
+                <span class="material-symbols-outlined">category</span>
+              </div>
+              <div>
+                <div class="text-muted small fw-medium">Active Categories</div>
+                <h4 class="fw-bold mb-0" id="statTotalCategories">0</h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="admin-stat-card d-flex align-items-center gap-3">
+              <div class="admin-stat-icon bg-info bg-opacity-10 text-info">
+                <span class="material-symbols-outlined">security</span>
+              </div>
+              <div>
+                <div class="text-muted small fw-medium">Access Control</div>
+                <h6 class="fw-bold mb-0 text-success">Admin Verified</h6>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload PDF & Circular Form Card -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4" id="uploadCard">
+          <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+              <span class="material-symbols-outlined text-primary">upload_file</span>
+              <h5 class="fw-bold mb-0">Publish Official College Document / PDF</h5>
+            </div>
+            <span class="badge bg-primary bg-opacity-10 text-primary small px-2 py-1">Admin Upload Only</span>
+          </div>
+
+          <div class="card-body p-4">
+            <form id="adminUploadForm" onsubmit="handleUploadSubmit(event)">
+
+              <!-- Drag & Drop Zone -->
+              <div class="mb-4">
+                <label class="form-label small fw-semibold text-secondary">Document PDF File <span class="text-danger">*</span></label>
+                <div class="si-dropzone" id="adminDropzone" onclick="document.getElementById('adminFileInput').click()">
+                  <div class="d-flex flex-column align-items-center">
+                    <span class="material-symbols-outlined text-primary fs-1 mb-2">cloud_upload</span>
+                    <h6 class="fw-bold mb-1" id="dropzoneTitle">Click or drag &amp; drop PDF circular here</h6>
+                    <p class="text-muted small mb-2" id="dropzoneSub">Supports official college notices, circulars, and exam timetables (PDF format only)</p>
+                    <span class="btn btn-sm btn-outline-primary px-3 rounded-pill">Select PDF File</span>
+                  </div>
+                </div>
+                <input type="file" id="adminFileInput" accept="application/pdf" class="d-none" onchange="handleFileChange(event)" required />
+              </div>
+
+              <!-- Selected File Card (hidden until file picked) -->
+              <div id="filePreviewCard" class="card bg-light border mb-4 d-none">
+                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="bg-danger text-white rounded p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                      <span class="material-symbols-outlined fs-5">picture_as_pdf</span>
+                    </div>
+                    <div>
+                      <div class="fw-bold small text-truncate" id="previewFileName" style="max-width: 320px;">notice.pdf</div>
+                      <div class="text-muted" style="font-size: 11px;" id="previewFileSize">0 KB</div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearSelectedFile()">
+                    <span class="material-symbols-outlined fs-6 align-middle">close</span>
+                    <span class="small align-middle">Remove</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Metadata & Customization Fields -->
+              <div class="row g-3 mb-4">
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-semibold text-secondary">
+                    Circular Title
+                    <span class="text-muted fw-normal">(Leave blank to use filename)</span>
+                  </label>
+                  <input type="text" class="form-control" id="uploadTitle" placeholder="e.g. MYSY Scholarship Application 2026" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-semibold text-secondary">Category</label>
+                  <select class="form-select" id="uploadCategory">
+                    <option value="Scholarship">Scholarship</option>
+                    <option value="Academic" selected>Academic</option>
+                    <option value="Examination">Examination</option>
+                    <option value="Internship / Training">Internship / Training</option>
+                    <option value="Placement">Placement</option>
+                    <option value="Hostel & Sports">Hostel &amp; Sports</option>
+                    <option value="General">General Circular</option>
+                    <option value="Urgent Notice">Urgent Notice</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-semibold text-secondary">
+                    Target Branch
+                    <span class="text-muted fw-normal">(or auto-detect)</span>
+                  </label>
+                  <select class="form-select" id="uploadBranch">
+                    <option value="">Auto-Extract from PDF</option>
+                    <option value="All Branches">All Branches</option>
+                    <option value="Computer Engineering">Computer Engineering</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Electrical Engineering">Electrical Engineering</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-semibold text-secondary">
+                    Target Semester
+                    <span class="text-muted fw-normal">(or auto-detect)</span>
+                  </label>
+                  <select class="form-select" id="uploadSemester">
+                    <option value="">Auto-Extract from PDF</option>
+                    <option value="All Semesters">All Semesters</option>
+                    <option value="Semester 1">Semester 1</option>
+                    <option value="Semester 2">Semester 2</option>
+                    <option value="Semester 3">Semester 3</option>
+                    <option value="Semester 4">Semester 4</option>
+                    <option value="Semester 5">Semester 5</option>
+                    <option value="Semester 6">Semester 6</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-semibold text-secondary">
+                    Deadline Date
+                    <span class="text-muted fw-normal">(or auto-detect)</span>
+                  </label>
+                  <input type="text" class="form-control" id="uploadDeadline" placeholder="e.g. 25/11/2026 or 15 October 2026" />
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-semibold text-secondary">
+                    Action Required
+                    <span class="text-muted fw-normal">(or auto-detect)</span>
+                  </label>
+                  <select class="form-select" id="uploadAction">
+                    <option value="">Auto-Extract from PDF</option>
+                    <option value="Submit">Submit</option>
+                    <option value="Apply">Apply</option>
+                    <option value="Register">Register</option>
+                    <option value="Pay">Pay Fees</option>
+                    <option value="Verify">Verify</option>
+                    <option value="Report">Report</option>
+                    <option value="General Notification">General Notification</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-8">
+                  <label class="form-label small fw-semibold text-secondary">
+                    AI/Regex Auto-Extraction Note
+                  </label>
+                  <div class="form-control bg-light text-muted small d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary fs-5">auto_awesome</span>
+                    <span>SmartInfo automatically extracts deadline dates, target branch, semester, and key actions directly from PDF text.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Upload Progress / Feedback Indicator -->
+              <div id="uploadProgress" class="d-none mb-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                  <span class="small fw-semibold text-primary">Uploading and processing document text...</span>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-light btn-sm" onclick="clearUploadForm()">Reset Form</button>
+                <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold d-flex align-items-center gap-2" id="submitUploadBtn">
+                  <span class="material-symbols-outlined fs-6">publish</span>
+                  <span>Publish Document to SmartInfo</span>
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+        <!-- ======================================================================
+             3. PUBLISHED CIRCULARS REPOSITORY TABLE
+             ====================================================================== -->
+        <div class="card shadow-sm border-0 rounded-4">
+          <div class="card-header bg-white border-bottom py-3">
+            <div class="row g-2 align-items-center justify-content-between">
+              <div class="col-12 col-md-auto d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary">folder_managed</span>
+                <h5 class="fw-bold mb-0">Published Circulars &amp; Documents</h5>
+                <span class="badge bg-secondary rounded-pill" id="tableCountBadge">0</span>
+              </div>
+              <div class="col-12 col-md-6 col-lg-5 d-flex gap-2">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white border-end-0 text-muted">
+                    <span class="material-symbols-outlined fs-6">search</span>
+                  </span>
+                  <input type="text" class="form-control border-start-0" id="docSearchInput" placeholder="Search notices by title, category, branch..." oninput="filterDocumentsTable()" />
+                </div>
+                <select class="form-select form-select-sm" style="max-width: 140px;" id="docFilterCategory" onchange="filterDocumentsTable()">
+                  <option value="All">All Categories</option>
+                  <option value="Scholarship">Scholarship</option>
+                  <option value="Academic">Academic</option>
+                  <option value="Examination">Examination</option>
+                  <option value="Internship / Training">Internship</option>
+                  <option value="Placement">Placement</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted small text-uppercase">
+                  <tr>
+                    <th scope="col" style="width: 60px;" class="ps-4">ID</th>
+                    <th scope="col">Title &amp; File</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Eligible Audience</th>
+                    <th scope="col">Deadline &amp; Action</th>
+                    <th scope="col">Uploaded By</th>
+                    <th scope="col" class="text-end pe-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="documentsTableBody">
+                  <tr>
+                    <td colspan="7" class="text-center py-4 text-muted small">
+                      <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                      Loading circulars...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteDocModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold text-danger d-flex align-items-center gap-2">
+            <span class="material-symbols-outlined">warning</span>
+            Confirm Document Deletion
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="mb-2">Are you sure you want to delete this circular from SmartInfo?</p>
+          <div class="p-3 bg-light rounded-3 border">
+            <strong id="deleteDocTitle" class="d-block text-dark mb-1">Circular Title</strong>
+            <small class="text-muted d-block" id="deleteDocMeta">File: notice.pdf</small>
+          </div>
+          <small class="text-danger mt-2 d-block">This action cannot be undone. The PDF and database records will be permanently removed.</small>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-danger px-3" id="confirmDeleteBtn" onclick="executeDeleteDocument()">Delete Circular</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
+            <span class="material-symbols-outlined text-primary">key</span>
+            Change Admin Password
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="changePasswordForm" onsubmit="handleChangePasswordSubmit(event)">
+          <div class="modal-body p-4">
+            <div id="passwordAlert" class="alert alert-danger py-2 small d-none"></div>
+            
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">Current Password</label>
+              <input type="password" class="form-control" id="oldPassword" required />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">New Password (min. 6 characters)</label>
+              <input type="password" class="form-control" id="newPassword" minlength="6" required />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">Confirm New Password</label>
+              <input type="password" class="form-control" id="confirmPassword" minlength="6" required />
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-primary">Update Password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="adminToast" class="toast align-items-center text-white bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="adminToastMessage">Notification</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Admin Application Logic -->
+  <script src="./js/admin.js"></script>
+</body>
+</html>

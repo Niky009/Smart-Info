@@ -98,19 +98,35 @@ def run_tests():
     })
     print("[PASS] 6. Profile update (PUT /profile/<id>)")
 
-    # 7. Non-PDF upload rejection
+    # 7. Admin Login & Upload Protection
+    # 7a. Unauthorized upload attempt (should be rejected with 401)
     txt_file = io.BytesIO(b"Just plain text")
     res = client.post("/upload", data={"file": (txt_file, "notice.txt")}, content_type="multipart/form-data")
-    assert res.status_code == 400, "Non-PDF file should be rejected with 400"
-    print("[PASS] 7. Non-PDF upload rejected with 400")
+    assert res.status_code == 401, "Upload without admin authentication must be rejected with 401!"
+    print("[PASS] 7a. Unauthorized upload rejected with 401 (Admin authentication required)")
 
-    # 8. Valid PDF upload & field extraction (Document 1)
+    # 7b. Admin Login with correct Admin ID & password
+    res_admin = client.post("/admin/login", json={"admin_id": "admin", "password": "Admin@123"})
+    assert res_admin.status_code == 200, f"Admin login failed: {res_admin.json}"
+    admin_token = res_admin.json["token"]
+    assert "token" in res_admin.json
+    assert res_admin.json["admin"]["admin_id"] == "admin"
+    print("[PASS] 7b. Admin login successful (POST /admin/login)")
+
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+
+    # 7c. Non-PDF upload rejection with Admin token
+    txt_file2 = io.BytesIO(b"Just plain text")
+    res = client.post("/upload", data={"file": (txt_file2, "notice.txt")}, headers=admin_headers, content_type="multipart/form-data")
+    assert res.status_code == 400, "Non-PDF file should be rejected with 400"
+    print("[PASS] 7c. Non-PDF upload rejected with 400")
+
+    # 8. Valid PDF upload & field extraction (Document 1) by Admin
     pdf1 = create_sample_pdf("MYSY Scholarship 2026. Submit documents by 15 October 2026 for Computer Engineering Semester 5 students.")
     res = client.post("/upload", data={
         "file": (pdf1, "MYSY_Scholarship_2026.pdf"),
-        "category": "Scholarship",
-        "uploaded_by": student_id
-    }, content_type="multipart/form-data")
+        "category": "Scholarship"
+    }, headers=admin_headers, content_type="multipart/form-data")
     assert res.status_code == 201, f"Upload failed: {res.json}"
     doc1 = res.json
     doc1_id = doc1["id"]
@@ -119,7 +135,8 @@ def run_tests():
     assert doc1["eligible_branch"] == "Computer Engineering"
     assert doc1["eligible_semester"] == "Semester 5"
     assert doc1["action"] == "Submit"
-    print(f"[PASS] 8. PDF uploaded & fields extracted (Doc ID: {doc1_id}):")
+    assert doc1["uploaded_by_admin"] == "admin"
+    print(f"[PASS] 8. Admin PDF uploaded & fields extracted (Doc ID: {doc1_id}):")
     print(f"       Title: {doc1['title']} | Deadline: {doc1['deadline']} | Branch: {doc1['eligible_branch']} | Sem: {doc1['eligible_semester']} | Action: {doc1['action']}")
 
     # 9. Verify PDF saved in uploads folder
@@ -161,7 +178,7 @@ def run_tests():
 
     # 11b. Test PDF with no extractable text
     empty_pdf = io.BytesIO(b"%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\nxref\n0 3\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \ntrailer << /Size 3 /Root 1 0 R >>\nstartxref\n115\n%%EOF\n")
-    res = client.post("/upload", data={"file": (empty_pdf, "scanned_image.pdf")}, content_type="multipart/form-data")
+    res = client.post("/upload", data={"file": (empty_pdf, "scanned_image.pdf")}, headers=admin_headers, content_type="multipart/form-data")
     assert res.status_code == 201
     assert "PDF uploaded, but text could not be extracted" in res.json["message"]
     print("[PASS] 11b. PDF with no text handled: 'PDF uploaded, but text could not be extracted'")
@@ -170,12 +187,11 @@ def run_tests():
     pdf2 = create_sample_pdf("MYSY Scholarship Revised 2026. Apply online by 25 October 2026 for Computer Engineering Semester 5 students.")
     res = client.post("/upload", data={
         "file": (pdf2, "MYSY_Scholarship_Revised_2026.pdf"),
-        "category": "Scholarship",
-        "uploaded_by": student_id
-    }, content_type="multipart/form-data")
+        "category": "Scholarship"
+    }, headers=admin_headers, content_type="multipart/form-data")
     assert res.status_code == 201
     doc2_id = res.json["id"]
-    print(f"[PASS] 12. Revised PDF uploaded (Doc ID: {doc2_id})")
+    print(f"[PASS] 12. Revised PDF uploaded by admin (Doc ID: {doc2_id})")
 
     # 13. Change detection (POST /compare)
     res = client.post("/compare", json={"doc_id_1": doc1_id, "doc_id_2": doc2_id})
@@ -186,8 +202,14 @@ def run_tests():
     for change in compare_res["changes"]:
         print(f"       Field '{change['field']}': Old='{change['old']}' -> New='{change['new']}'")
 
+    # 14. Admin Stats check
+    res_stats = client.get("/admin/stats", headers=admin_headers)
+    assert res_stats.status_code == 200
+    assert "total_documents" in res_stats.json
+    print(f"[PASS] 14. Admin stats verified (Total docs: {res_stats.json['total_documents']})")
+
     print("========================================")
-    print(" ALL TESTS PASSED SUCCESSFULLY! (13/13)")
+    print(" ALL TESTS PASSED SUCCESSFULLY! (14/14)")
     print("========================================")
 
 

@@ -9,6 +9,8 @@
    1. GET LOGGED-IN STUDENT
    ========================================================= */
 
+const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
+
 const loggedInStudent = JSON.parse(
     localStorage.getItem("student")
 );
@@ -176,9 +178,11 @@ function formatCircular(doc) {
         id: String(doc.id),
         title: title,
         category: category,
+        fileName: doc.file_name || null,
+        uploadedByAdmin: doc.uploaded_by_admin || "admin",
         circularNo: doc.file_name ? doc.file_name.replace(".pdf", "") : "GTU/CIRC/2026",
         publishDate: doc.upload_date ? doc.upload_date.split(" ")[0] : "Recent",
-        issuer: "College Administration",
+        issuer: doc.uploaded_by_admin ? `Admin (${doc.uploaded_by_admin})` : "College Administration",
         deadlineDate: deadline,
         daysRemaining: doc.daysRemaining !== undefined ? doc.daysRemaining : 7,
         summary: doc.summary || `Official notification regarding ${title}. Relevant for ${branch}, ${sem}. Action: ${action}.`,
@@ -195,7 +199,7 @@ function formatCircular(doc) {
 
 async function loadDocuments() {
     try {
-        const response = await fetch("http://127.0.0.1:5000/documents");
+        const response = await fetch(`${API_BASE}/documents`);
         if (response.ok) {
             const documents = await response.json();
             const formatted = documents.map(formatCircular);
@@ -812,6 +816,15 @@ function renderDocumentDetail(
 
             </p>
 
+            ${circular.fileName ? `
+            <div class="mt-3 pt-2 border-top">
+                <a href="${API_BASE}/uploads/${encodeURIComponent(circular.fileName)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined fs-6">picture_as_pdf</span>
+                    <span>View / Download Official PDF</span>
+                </a>
+            </div>
+            ` : ""}
+
         </div>
 
 
@@ -1253,259 +1266,88 @@ function renderUpload(container) {
                 </p>
 
             </div>
-
         `;
-
-
         return;
     }
 
+    const adminToken = localStorage.getItem("admin_token");
+    const adminInfo = JSON.parse(localStorage.getItem("admin_info") || "null");
 
-
-    container.innerHTML = `
-
-
-        <div
-            class="
-                row
-                justify-content-center
-            "
-        >
-
-
-            <div
-                class="
-                    col-12
-                    col-lg-8
-                "
-            >
-
-
-                <div
-                    class="
-                        si-card
-                        p-4
-                        p-md-5
-                        shadow-sm
-                    "
-                >
-
-
-                    <div
-                        class="
-                            text-center
-                            mb-4
-                        "
-                    >
-
-                        <span
-                            class="
-                                material-symbols-outlined
-                                text-primary
-                                fs-1
-                                mb-2
-                            "
-                        >
-
-                            upload_file
-
-                        </span>
-
-
-                        <h2
-                            class="
-                                h4
-                                fw-bold
-                            "
-                        >
-
-                            Upload College Circular
-
-                        </h2>
-
-
-                        <p
-                            class="
-                                text-muted
-                                small
-                                mb-0
-                            "
-                        >
-
-                            Upload a PDF to identify
-                            important information,
-                            deadlines and relevance.
-
+    // If user is a student and not logged in as Admin
+    if (!adminToken) {
+        container.innerHTML = `
+            <div class="row justify-content-center my-4">
+                <div class="col-12 col-md-9 col-lg-7">
+                    <div class="si-card p-4 p-md-5 shadow-sm text-center">
+                        <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
+                            <span class="material-symbols-outlined fs-1">shield_lock</span>
+                        </div>
+                        <h3 class="fw-bold mb-2">Administrator Access Required</h3>
+                        <p class="text-muted small mb-4">
+                            Document and circular upload is restricted to verified College Administrators using authorized Admin ID and Password.
                         </p>
 
-                    </div>
-
-
-
-                    <div
-                        class="
-                            si-dropzone
-                            mb-4
-                        "
-
-                        onclick="
-                            document
-                            .getElementById('fileInput')
-                            .click()
-                        "
-                    >
-
-
-                        <input
-                            type="file"
-                            id="fileInput"
-                            accept=".pdf"
-                            class="d-none"
-                            onchange="
-                                handleFileSelected(event)
-                            "
-                        >
-
-
-                        <span
-                            class="
-                                material-symbols-outlined
-                                text-primary
-                                fs-2
-                                mb-2
-                            "
-                        >
-
-                            cloud_upload
-
-                        </span>
-
-
-                        <div
-                            class="
-                                fw-semibold
-                                text-dark
-                            "
-                        >
-
-                            Click to choose PDF
-
+                        <div class="p-3 bg-light rounded-3 border text-start mb-4">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="material-symbols-outlined text-primary fs-5">security</span>
+                                <strong class="small text-dark">Staff / Administrative Upload Only</strong>
+                            </div>
+                            <p class="small text-muted mb-0">
+                                Official notices, scholarship circulars, and exam timetables must be published through the dedicated Admin Panel to ensure authenticity.
+                            </p>
                         </div>
 
-
-                        <small
-                            class="
-                                text-muted
-                            "
-                        >
-
-                            PDF format only
-
-                        </small>
-
-                    </div>
-
-
-
-                    <!-- TEMPORARY DEMO BUTTONS -->
-
-                    <div
-                        class="
-                            bg-light
-                            p-3
-                            rounded
-                        "
-                    >
-
-
-                        <small
-                            class="
-                                fw-bold
-                                text-secondary
-                                d-block
-                                mb-2
-                            "
-                        >
-
-                            Sample Documents
-
-                        </small>
-
-
-                        <div
-                            class="
-                                d-flex
-                                flex-wrap
-                                gap-2
-                            "
-                        >
-
-
-                            <button
-                                class="
-                                    btn
-                                    btn-sm
-                                    btn-outline-primary
-                                "
-                                onclick="
-                                    simulateUpload(
-                                        'mysy-2026'
-                                    )
-                                "
-                            >
-
-                                MYSY Scholarship
-
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a href="admin.html" class="btn btn-primary px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2">
+                                <span class="material-symbols-outlined fs-6">admin_panel_settings</span>
+                                <span>Go to Admin Panel &amp; Upload</span>
+                            </a>
+                            <button type="button" class="btn btn-outline-secondary px-3 py-2" onclick="switchTab('dashboard')">
+                                Back to All Circulars
                             </button>
-
-
-                            <button
-                                class="
-                                    btn
-                                    btn-sm
-                                    btn-outline-primary
-                                "
-                                onclick="
-                                    simulateUpload(
-                                        'internship-2026'
-                                    )
-                                "
-                            >
-
-                                Internship Notice
-
-                            </button>
-
-
-                            <button
-                                class="
-                                    btn
-                                    btn-sm
-                                    btn-outline-primary
-                                "
-                                onclick="
-                                    simulateUpload(
-                                        'winter-exam-2026'
-                                    )
-                                "
-                            >
-
-                                Exam Notice
-
-                            </button>
-
-
                         </div>
-
                     </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
 
-
+    // If logged in as admin:
+    container.innerHTML = `
+        <div class="row justify-content-center my-4">
+            <div class="col-12 col-lg-8">
+                <div class="alert alert-success d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined fs-5">verified_user</span>
+                        <small>Authenticated Admin: <strong>${(adminInfo && adminInfo.name) || 'Administrator'} (${(adminInfo && adminInfo.admin_id) || 'admin'})</strong></small>
+                    </div>
+                    <a href="admin.html" class="btn btn-sm btn-outline-success py-1 px-3 fw-semibold">Open Full Admin Workspace →</a>
                 </div>
 
+                <div class="si-card p-4 p-md-5 shadow-sm">
+                    <div class="text-center mb-4">
+                        <span class="material-symbols-outlined text-primary fs-1 mb-2">upload_file</span>
+                        <h2 class="h4 fw-bold">Upload College Circular</h2>
+                        <p class="text-muted small mb-0">Upload an official PDF to extract deadline, branch eligibility, and publish to students.</p>
+                    </div>
+
+                    <div class="si-dropzone mb-4" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" accept=".pdf" class="d-none" onchange="handleFileSelected(event)">
+                        <span class="material-symbols-outlined text-primary fs-2 mb-2">cloud_upload</span>
+                        <div class="fw-semibold text-dark">Click to choose PDF</div>
+                        <small class="text-muted">PDF format only (Regex auto-extraction enabled)</small>
+                    </div>
+
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Need advanced options like custom category, title override, or managing existing notices?
+                            <a href="admin.html" class="fw-semibold text-decoration-none">Open Admin Control Center</a>
+                        </small>
+                    </div>
+                </div>
             </div>
-
         </div>
-
     `;
 }
 
@@ -1525,17 +1367,26 @@ async function handleFileSelected(event) {
         return;
     }
 
+    const adminToken = localStorage.getItem("admin_token");
+    if (!adminToken) {
+        showToast("Admin credentials required to upload. Redirecting to Admin Panel...");
+        setTimeout(() => { window.location.href = "admin.html"; }, 900);
+        return;
+    }
+
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("uploaded_by", (loggedInStudent && loggedInStudent.id) ? loggedInStudent.id : 1);
     formData.append("category", "General");
 
     state.isProcessing = true;
     renderUpload(document.getElementById("appContent"));
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/upload", {
+        const response = await fetch(`${API_BASE}/upload`, {
             method: "POST",
+            headers: {
+                "Authorization": `Bearer ${adminToken}`
+            },
             body: formData
         });
 
@@ -1683,7 +1534,7 @@ async function handleSaveProfile(event) {
     updateNavProfileChip();
 
     try {
-        await fetch(`http://127.0.0.1:5000/profile/${loggedInStudent.id}`, {
+        await fetch(`${API_BASE}/profile/${loggedInStudent.id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

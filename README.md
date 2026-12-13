@@ -48,10 +48,29 @@ Then visit: `http://127.0.0.1:5000`
 
 | File / Folder | Purpose |
 | :--- | :--- |
-| [`index.html`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/index.html) | Main HTML5 page with Bootstrap 5.3 navigation, cards, and modal dialogs. |
-| [`css/style.css`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/css/style.css) | Custom styling for SmartInfo theme, category badges, and diff comparison boxes. |
-| [`js/app.js`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/js/app.js) | Vanilla JavaScript logic for tab navigation, card rendering, and upload simulation. |
-| [`js/mockData.js`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/js/mockData.js) | Initial student profile and sample circulars (Scholarship, Internship, Exam). |
-| [`backend/app.py`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/backend/app.py) | Python Flask REST API for PDF upload, regex extraction, and relevance matching. |
-| [`backend/database.py`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/backend/database.py) | SQLite database helper for managing tables, queries, and seeding initial records. |
-| [`smartinfo.db`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/smartinfo.db) | SQLite database file storing circulars and student profile data. |
+| [`index.html`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/index.html) | Main HTML5 student portal page with navigation, circular cards, and profile modal. |
+| [`admin.html`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/admin.html) | Secure Administrator Portal for uploading circulars, auto-extracting fields, and managing documents. |
+| [`login.html`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/login.html) | Student login page with direct link to Administrator Portal. |
+| [`register.html`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/register.html) | Student registration page. |
+| [`css/style.css`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/css/style.css) | Custom styling for SmartInfo theme, category badges, dropzones, and diff comparison boxes. |
+| [`js/app.js`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/js/app.js) | Student portal frontend logic, circular filtering, relevance matching, and admin upload gateway. |
+| [`js/admin.js`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/js/admin.js) | Administrator logic for login, token verification, PDF upload, document deletion, and stats. |
+| [`js/mockData.js`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/js/mockData.js) | Sample circulars and fallback mock data for testing. |
+| [`backend/app.py`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/backend/app.py) | Python Flask REST API with protected `/upload`, `/admin/login`, `/documents/<id>` routes. |
+| [`backend/db.py`](file:///c:/Users/Infinity/Downloads/smartinfo-%E2%80%93-college-document-&-guidance-system/backend/db.py) | SQLite database setup (students, admins, admin_tokens, documents tables). |
+
+---
+
+## 🔐 Administrator Access
+
+Only authorized administrators can upload circulars or PDFs:
+
+- **Admin URL**: `http://localhost:8080/admin.html` (or `admin.html`)
+- **Default Admin ID**: `admin`
+- **Default Password**: `Admin@123`
+- **Capabilities**:
+  - Secure login with hashed password and session token authentication.
+  - Upload college PDFs with automatic text extraction (deadline, branch, semester, action).
+  - Customize or override circular metadata (title, category, eligible audience, deadline).
+  - Search, view, download, and delete published circulars.
+  - Change administrator password.

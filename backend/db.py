@@ -48,13 +48,45 @@ def create_database():
     )
     """)
 
+    # Table 3: Admins
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS admins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        admin_id TEXT UNIQUE NOT NULL,
+        name TEXT NOT NULL,
+        password TEXT NOT NULL,
+        created_at TEXT
+    )
+    """)
+
+    # Table 4: Admin Active Tokens
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS admin_tokens (
+        token TEXT PRIMARY KEY,
+        admin_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (admin_id) REFERENCES admins(admin_id)
+    )
+    """)
+
+    # Seed default admin if none exists (Admin ID: admin, Password: Admin@123)
+    cursor.execute("SELECT COUNT(*) FROM admins")
+    if cursor.fetchone()[0] == 0:
+        from werkzeug.security import generate_password_hash
+        default_hash = generate_password_hash("Admin@123")
+        cursor.execute("""
+            INSERT INTO admins (admin_id, name, password, created_at)
+            VALUES (?, ?, ?, datetime('now'))
+        """, ("admin", "System Administrator", default_hash))
+
     # Ensure columns exist even if database was created by an older version
     existing_cols = [col[1] for col in cursor.execute("PRAGMA table_info(documents)").fetchall()]
     new_cols = [
         ("deadline", "TEXT"),
         ("eligible_branch", "TEXT"),
         ("eligible_semester", "TEXT"),
-        ("action", "TEXT")
+        ("action", "TEXT"),
+        ("uploaded_by_admin", "TEXT")
     ]
     for col_name, col_type in new_cols:
         if col_name not in existing_cols:

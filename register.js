@@ -1,3 +1,4 @@
+const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
 const form = document.getElementById("registerForm");
 const message = document.getElementById("message");
 
@@ -32,7 +33,7 @@ form.addEventListener("submit", async function (event) {
     try {
 
         const response = await fetch(
-            "http://127.0.0.1:5000/register",
+            `${API_BASE}/register`,
             {
                 method: "POST",
 
